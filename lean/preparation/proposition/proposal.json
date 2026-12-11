@@ -1,0 +1,119 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Use the full adjacency matrix of $G$, preceded by a unary vertex count, as the input encoding.",
+      "id": "input-graphs",
+      "lean_fragment": "    ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (adjacency : Fin n → Fin n → Bool),\n      (∀ u v, adjacency u v = true ↔ G.Adj u v) →\n      let rows := List.ofFn (fun u : Fin n => List.ofFn (fun v : Fin n => adjacency u v))\n      let input := List.replicate n true ++ [false] ++ rows.flatten\n      let inputTape : ℤ → Option Bool := fun cell =>\n        if cell < 0 then none else input[cell.toNat]?\n      let initial : Configuration := (0, 0, inputTape)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does there exist a deterministic algorithm that, for every finite simple undirected graph $G$, returns a paired coalition partition with the maximum possible number of parts when one exists, and reports that none exists otherwise? The same algorithm must halt on every input and use at most $c(1+L)^d$ steps for some fixed constants $c,d\\in\\mathbb{N}$, where $L$ is the length of the encoded input.",
+      "id": "one-machine-and-polynomial-bound",
+      "lean_fragment": "  ∃ (stateCount coefficient degree : ℕ)\n    (transition : Fin (stateCount + 1) → Option Bool →\n      Option (Fin (stateCount + 1) × Option Bool × Bool)),\n    let Configuration := Fin (stateCount + 1) × ℤ × (ℤ → Option Bool)\n    let step : Configuration → Configuration := fun configuration =>\n      let (state, head, tape) := configuration\n      match transition state (tape head) with\n      | none => configuration\n      | some (nextState, symbol, moveRight) =>\n        (nextState, if moveRight = true then head + 1 else head - 1,\n          fun cell => if cell = head then symbol else tape cell)\n    ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (adjacency : Fin n → Fin n → Bool),\n      (∀ u v, adjacency u v = true ↔ G.Adj u v) →\n      let rows := List.ofFn (fun u : Fin n => List.ofFn (fun v : Fin n => adjacency u v))\n      let input := List.replicate n true ++ [false] ++ rows.flatten\n      let inputTape : ℤ → Option Bool := fun cell =>\n        if cell < 0 then none else input[cell.toNat]?\n      let initial : Configuration := (0, 0, inputTape)\n      let stepBound := coefficient * (1 + input.length) ^ degree\n      let finalConfiguration : Configuration :=\n        Nat.rec (motive := fun _ => Configuration) initial\n          (fun _ configuration => step configuration) stepBound",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A vertex set $S$ is paired dominating if every vertex lies in $S$ or has a neighbor in $S$, and the induced subgraph $G[S]$ has a perfect matching.",
+      "id": "paired-domination",
+      "lean_fragment": "      let pairedDominating (vertices : Set (Fin n)) : Prop :=\n        (∀ v, v ∈ vertices ∨ ∃ u ∈ vertices, G.Adj v u) ∧\n        ∃ matching : G.Subgraph, matching.verts = vertices ∧ matching.IsMatching",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Two disjoint vertex sets $A$ and $B$ form a paired coalition if neither is paired dominating and $A\\cup B$ is paired dominating.",
+      "id": "coalition-partners",
+      "lean_fragment": "      let validPartition (k : ℕ) (parts : Fin k → Set (Fin n)) : Prop :=\n        (∀ i, (parts i).Nonempty) ∧\n        (∀ i j, i ≠ j → Disjoint (parts i) (parts j)) ∧\n        (∀ v : Fin n, ∃ i, v ∈ parts i) ∧\n        (∀ i, ¬ pairedDominating (parts i) ∧\n          ∃ j, j ≠ i ∧ pairedDominating (parts i ∪ parts j))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A paired coalition partition divides the vertex set into nonempty, pairwise disjoint parts. Each part has a distinct partner in the same partition with which it forms a paired coalition.",
+      "id": "vertex-partition",
+      "lean_fragment": "      let validPartition (k : ℕ) (parts : Fin k → Set (Fin n)) : Prop :=\n        (∀ i, (parts i).Nonempty) ∧\n        (∀ i j, i ≠ j → Disjoint (parts i) (parts j)) ∧\n        (∀ v : Fin n, ∃ i, v ∈ parts i) ∧\n        (∀ i, ¬ pairedDominating (parts i) ∧\n          ∃ j, j ≠ i ∧ pairedDominating (parts i ∪ parts j))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The order of the partition is its number of parts. The paired coalition number $\\operatorname{PC}(G)$ is this maximum order, with value zero when no such partition exists.",
+      "id": "maximum-order",
+      "lean_fragment": "      transition state (outputTape head) = none ∧\n        ((outputTape 0 = some false ∧ ¬ (∃ k parts, validPartition k parts)) ∨\n          (∃ (k : ℕ) (parts : Fin k → Set (Fin n)),\n            k ≤ n ∧\n            validPartition k parts ∧\n            (∀ otherCount otherParts, validPartition otherCount otherParts → otherCount ≤ k) ∧\n            outputTape 0 = some true ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "and reports that none exists otherwise?",
+      "id": "no-partition-report",
+      "lean_fragment": "      transition state (outputTape head) = none ∧\n        ((outputTape 0 = some false ∧ ¬ (∃ k parts, validPartition k parts)) ∨",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Its output has a flag for whether a partition exists. When one exists, the machine encodes the number of parts and gives one row of membership bits for each part.",
+      "id": "partition-output",
+      "lean_fragment": "            outputTape 0 = some true ∧\n            (∀ i : Fin k, outputTape (Int.ofNat (1 + i.val)) = some true) ∧\n            outputTape (Int.ofNat (1 + k)) = some false ∧\n            (∀ (i : Fin k) (v : Fin n),\n              let cell := Int.ofNat (2 + k + i.val * n + v.val)\n              (outputTape cell = some true ∧ v ∈ parts i) ∨\n                (outputTape cell = some false ∧ v ∉ parts i))))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-7aa1e28fe18769a00cc44b0e71ac59b018dea1ae",
+  "reading": {
+    "en": {
+      "contribution": "The formal target specifies one deterministic machine, a uniform polynomial time bound, an output encoding for an optimal partition and an explicit report when no partition exists.",
+      "credit": "Mohammad Reza Samadzadeh, Doost Ali Mojdeh and Reza Nadimi defined paired coalition partitions and posed the polynomial running time question in Section Six of their paper Paired coalition in graphs.",
+      "motivation": "The question asks whether one algorithm can find a paired coalition partition with as many parts as possible in polynomial time for every finite simple undirected graph.",
+      "statement": "Does there exist a deterministic algorithm that, for every finite simple undirected graph $G$, returns a paired coalition partition with the maximum possible number of parts when one exists, and reports that none exists otherwise? The same algorithm must halt on every input and use at most $c(1+L)^d$ steps for some fixed constants $c,d\\in\\mathbb{N}$, where $L$ is the length of the encoded input.\n\nA vertex set $S$ is paired dominating if every vertex lies in $S$ or has a neighbor in $S$, and the induced subgraph $G[S]$ has a perfect matching. Two disjoint vertex sets $A$ and $B$ form a paired coalition if neither is paired dominating and $A\\cup B$ is paired dominating. A paired coalition partition divides the vertex set into nonempty, pairwise disjoint parts. Each part has a distinct partner in the same partition with which it forms a paired coalition. The order of the partition is its number of parts. The paired coalition number $\\operatorname{PC}(G)$ is this maximum order, with value zero when no such partition exists.",
+      "title": "Polynomial-time computation of a maximum paired coalition partition"
+    },
+    "zh": {
+      "contribution": "形式化固定一台确定性图灵机及统一的多项式步数上界，要求机器给出实际的最大阶划分及其成员编码，或正确报告无划分。",
+      "credit": "Mohammad Reza Samadzadeh、Doost Ali Mojdeh 和 Reza Nadimi 定义了配对联盟划分，并在论文《Paired coalition in graphs》第六节的问题六中提出多项式运行时间子问。",
+      "motivation": "判断是否存在统一的多项式时间算法，对每个有限简单无向图都能求出部分数最多的配对联盟划分，或者报告无此划分。",
+      "statement": "是否存在一个确定性算法，对任意有限简单无向图 $G$，在配对联盟划分存在时返回部分数最多的划分，否则报告无此划分？同一个算法须在所有输入上停机，且步数至多为 $c(1+L)^d$，其中 $c,d\\in\\mathbb{N}$ 是与输入无关的常数，$L$ 是输入编码的长度。\n\n若每个顶点都在顶点集 $S$ 中或与 $S$ 中某个顶点相邻，且诱导子图 $G[S]$ 有完美匹配，则称 $S$ 为配对支配集。两个不交顶点集 $A$ 和 $B$ 构成配对联盟，当且仅当两者各自均非配对支配集，但 $A\\cup B$ 是配对支配集。配对联盟划分将顶点集划分为两两不交的非空部分，其中每个部分都与同一划分中的另一个部分构成配对联盟。划分的阶是其部分数。 配对联盟数 $\\operatorname{PC}(G)$ 等于最大划分阶，若无此划分则取零。",
+      "title": "最大阶配对联盟划分的多项式时间计算"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-185639-4BBD-PolynomialTimeMaximumPairedCoalitionPartition",
+  "review_scope": {
+    "boundary_cases": "The empty graph uses the empty partition convention. A nonempty graph with an isolated vertex cannot have a paired coalition partition. If several maximum partitions exist, any one is a valid output.",
+    "correspondence": {
+      "conclusion": "There exists a deterministic machine that halts within a fixed polynomial bound and returns an optimal partition when feasible or signals its absence otherwise.",
+      "correspondence": "The candidate and competitor predicates agree with the paper. The successful output contains the attaining family itself, and the failure flag requires absence of any valid family.",
+      "definitions": "Section One defines domination, paired domination, paired coalitions, partitions with a partner for every part, and maximum partition order with the zero convention.",
+      "hypotheses": "The domain is all finite simple undirected graphs. The unary vertex count and full adjacency matrix are explicit input encodings, with no promise of feasibility or connectedness.",
+      "reviewer": "site-review-PD3jrvnvIYNuRwyC99K6Mn2w_LgN3RKGbFXFQvdBgiA",
+      "scope": "The selected statement is the general-input polynomial-time subquestion. Problem Six also asks for the complexity of computations on certain graph classes without naming those classes or fixing a task variant.",
+      "source_statement": "Section Six on page twenty of arXiv version four asks whether an algorithm returning a paired coalition partition of maximum order can run in polynomial time."
+    },
+    "dependencies": "The target uses only Mathlib and local definitions for the graph, the matching, the machine and its output. The fixed Trureturing refutation concerns the separate perfect binary tree conjecture.",
+    "domains": "Finite labelled vertex types represent arbitrary finite graphs up to relabelling. The finite transition table, integer tape and Boolean adjacency entries give a standard explicit deterministic computation model.",
+    "nonvacuity": "The two-vertex single-edge graph requires success and its singleton partition, while the one-vertex graph requires failure. The common machine and polynomial are chosen before the input.",
+    "preparer": "site-publication-7aa1e28fe18769a00cc44b0e71ac59b018dea1ae",
+    "reviewer": "site-review-PD3jrvnvIYNuRwyC99K6Mn2w_LgN3RKGbFXFQvdBgiA",
+    "source_sha256": "7043c84c7dbad66711afc58f58e9b31e2f41020fac3b2951d212673c8b8b1f1b",
+    "target_digest": "33ebe3d95c48addbe20347b292f524c56793413ac7483044095f9cf4ed170631"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Mohammad Reza Samadzadeh",
+      "Doost Ali Mojdeh",
+      "Reza Nadimi"
+    ],
+    "locator": "Section Six, page twenty, Problem Six, the question of polynomial running time on an input graph",
+    "path": "README.md",
+    "prior_credit": "Samadzadeh, Mojdeh and Nadimi defined paired coalition partitions and posed the polynomial time question in their paper.",
+    "revision": "7aa1e28fe18769a00cc44b0e71ac59b018dea1ae",
+    "sha256": "7043c84c7dbad66711afc58f58e9b31e2f41020fac3b2951d212673c8b8b1f1b"
+  },
+  "source_digest": "7043c84c7dbad66711afc58f58e9b31e2f41020fac3b2951d212673c8b8b1f1b",
+  "sources": {
+    "README.md": {
+      "sha256": "7043c84c7dbad66711afc58f58e9b31e2f41020fac3b2951d212673c8b8b1f1b"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  ∃ (stateCount coefficient degree : ℕ)\n    (transition : Fin (stateCount + 1) → Option Bool →\n      Option (Fin (stateCount + 1) × Option Bool × Bool)),\n    let Configuration := Fin (stateCount + 1) × ℤ × (ℤ → Option Bool)\n    let step : Configuration → Configuration := fun configuration =>\n      let (state, head, tape) := configuration\n      match transition state (tape head) with\n      | none => configuration\n      | some (nextState, symbol, moveRight) =>\n        (nextState, if moveRight = true then head + 1 else head - 1,\n          fun cell => if cell = head then symbol else tape cell)\n    ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (adjacency : Fin n → Fin n → Bool),\n      (∀ u v, adjacency u v = true ↔ G.Adj u v) →\n      let rows := List.ofFn (fun u : Fin n => List.ofFn (fun v : Fin n => adjacency u v))\n      let input := List.replicate n true ++ [false] ++ rows.flatten\n      let inputTape : ℤ → Option Bool := fun cell =>\n        if cell < 0 then none else input[cell.toNat]?\n      let initial : Configuration := (0, 0, inputTape)\n      let stepBound := coefficient * (1 + input.length) ^ degree\n      let finalConfiguration : Configuration :=\n        Nat.rec (motive := fun _ => Configuration) initial\n          (fun _ configuration => step configuration) stepBound\n      let (state, head, outputTape) := finalConfiguration\n      let pairedDominating (vertices : Set (Fin n)) : Prop :=\n        (∀ v, v ∈ vertices ∨ ∃ u ∈ vertices, G.Adj v u) ∧\n        ∃ matching : G.Subgraph, matching.verts = vertices ∧ matching.IsMatching\n      let validPartition (k : ℕ) (parts : Fin k → Set (Fin n)) : Prop :=\n        (∀ i, (parts i).Nonempty) ∧\n        (∀ i j, i ≠ j → Disjoint (parts i) (parts j)) ∧\n        (∀ v : Fin n, ∃ i, v ∈ parts i) ∧\n        (∀ i, ¬ pairedDominating (parts i) ∧\n          ∃ j, j ≠ i ∧ pairedDominating (parts i ∪ parts j))\n      transition state (outputTape head) = none ∧\n        ((outputTape 0 = some false ∧ ¬ (∃ k parts, validPartition k parts)) ∨\n          (∃ (k : ℕ) (parts : Fin k → Set (Fin n)),\n            k ≤ n ∧\n            validPartition k parts ∧\n            (∀ otherCount otherParts, validPartition otherCount otherParts → otherCount ≤ k) ∧\n            outputTape 0 = some true ∧\n            (∀ i : Fin k, outputTape (Int.ofNat (1 + i.val)) = some true) ∧\n            outputTape (Int.ofNat (1 + k)) = some false ∧\n            (∀ (i : Fin k) (v : Fin n),\n              let cell := Int.ofNat (2 + k + i.val * n + v.val)\n              (outputTape cell = some true ∧ v ∈ parts i) ∨\n                (outputTape cell = some false ∧ v ∉ parts i))))\n",
+    "state": "preparing",
+    "target_digest": "33ebe3d95c48addbe20347b292f524c56793413ac7483044095f9cf4ed170631"
+  },
+  "target_id": "proposition"
+}

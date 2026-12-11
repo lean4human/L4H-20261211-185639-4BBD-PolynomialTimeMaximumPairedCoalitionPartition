@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The empty vertex type gives just the false separator. Disconnected graphs and graphs with isolated vertices also have valid encodings.",
+      "clause": "input-graphs",
+      "conclusion": "Each valid table determines the initial configuration with state zero, head at cell zero and the encoded graph on the otherwise blank tape.",
+      "definitions": "The graph vertices are the finite labels below the vertex count. The full table is read by row and column and prefixed by the unary vertex count and a false separator.",
+      "dependencies": "The specification uses Mathlib finite vertex types and simple graphs with an explicit list encoding of their adjacency tables.",
+      "hypotheses": "A Boolean entry is true exactly when the corresponding two labels are adjacent. The simple graph type supplies symmetry and excludes loops.",
+      "nonvacuity": "Every finite graph admits a labelling and has a Boolean table under that labelling, so the adjacency equivalence supplies the input contract for the full stated domain.",
+      "quantifiers": "The chosen machine must satisfy the specification for every natural vertex count, every simple graph on its vertex labels and every Boolean adjacency table representing that graph.",
+      "scope_and_credit": "The original authors fix finite simple undirected graphs on page one. The labelling and matrix encoding are choices of this formalization.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A zero coefficient permits only machines already halted on every valid initial input. A machine halting at exactly the bound also satisfies the requirement.",
+      "clause": "one-machine-and-polynomial-bound",
+      "conclusion": "After iteration up to the stated number of steps, the transition at the final head and state must signal halt. A halted configuration is unchanged by every remaining iteration.",
+      "definitions": "A state and a tape symbol determine a unique update or halt. The time bound multiplies the fixed coefficient by the fixed-degree power of the quantity obtained by adding one to the total input length.",
+      "dependencies": "The transition table is over a finite state type and a finite tape alphabet, with an integer cell index and ordinary natural-number iteration.",
+      "hypotheses": "The time requirement is applied to graph encodings satisfying the adjacency condition and uses the complete encoding length, including the vertex count prefix.",
+      "nonvacuity": "The final configuration must be both halted and correct, so a transition table that can only loop or emit a fixed failure cannot witness the statement.",
+      "quantifiers": "The finite transition table and the natural coefficient and degree are chosen before the universal quantifiers over the graph, its vertex count and its adjacency table.",
+      "scope_and_credit": "Problem Six asks for polynomial running time. The deterministic single-tape machine and explicit polynomial are the formal computational convention.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "On a nonempty graph the empty set fails domination. A singleton set cannot have a perfect matching in a loopless simple graph.",
+      "clause": "paired-domination",
+      "conclusion": "The two conjuncts assert domination of the whole graph and complete matching coverage of the candidate vertex set.",
+      "definitions": "The subgraph has exactly the candidate set as its vertices and is a matching. Its edges therefore form a perfect matching in the graph induced on the candidate set.",
+      "dependencies": "The match uses Mathlib simple-graph subgraphs and their matching predicate. Equality of vertex sets supplies exactly the required coverage.",
+      "hypotheses": "The candidate is a subset of the vertices of the fixed simple graph. The adjacency relation used in domination and the matching edges are both drawn from that graph.",
+      "nonvacuity": "The endpoints of a graph consisting of one edge meet both requirements, while either endpoint alone fails the matching requirement.",
+      "quantifiers": "Every graph vertex must be inside the candidate set or adjacent to a vertex belonging to it. A matching subgraph is existentially required for that set.",
+      "scope_and_credit": "The paired domination paragraph of Section One on page two supplies both conjuncts. The frozen target represents the perfect matching by a spanning matching subgraph.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "One part cannot supply its own partner. A single part can serve as partner for several other parts, as the original definition permits.",
+      "clause": "coalition-partners",
+      "conclusion": "The two chosen sets meet all three requirements of a paired coalition, including failure of paired domination for the partner by its own universal clause.",
+      "definitions": "Distinct indices have disjoint sets. Each part fails paired domination in its own check and the union with the selected partner satisfies paired domination.",
+      "dependencies": "This condition uses the paired domination predicate twice in scope and the pairwise disjointness already required of parts.",
+      "hypotheses": "The sets must occur in the same valid partition of a single graph. The partner cannot have the same index as the part being checked.",
+      "nonvacuity": "The two singleton parts of a graph consisting of one edge serve as mutual partners, using that edge as the perfect matching of their union.",
+      "quantifiers": "For each part index there exists a different index in the same partition giving the partner. The condition that a part fails paired domination is imposed at every index.",
+      "scope_and_credit": "Definition One dot One gives disjointness, the two individual failures, and the successful union. Definition One dot Two requires a partner for every part.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A nonempty vertex set cannot have zero parts. The empty vertex set has the zero-part partition by the usual convention and admits no nonempty part.",
+      "clause": "vertex-partition",
+      "conclusion": "The indexed family covers the vertex set with pairwise disjoint nonempty parts, each of which has another part as a paired coalition partner.",
+      "definitions": "A family of vertex subsets indexed by the finite type of size equal to the part count describes the partition. Nonemptiness and disjointness prevent it from listing the same part twice.",
+      "dependencies": "The family uses finite indices, set nonemptiness, set disjointness, membership, and the previously defined paired domination predicate.",
+      "hypotheses": "All parts are subsets of the same labelled vertex type, and the conditions apply at every index and every vertex without any connectedness requirement.",
+      "nonvacuity": "A repeated nonempty set violates disjointness and omitting any vertex violates coverage. The two singleton parts of the single-edge graph satisfy the conditions.",
+      "quantifiers": "Every part index is checked for nonemptiness and a partner, distinct pairs of indices for disjointness, and every graph vertex for membership in some part.",
+      "scope_and_credit": "Section One, Definition One dot Two, specifies a vertex partition and the partner property. Indexing the parts adds an output order for the encoding.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Several different families can attain the same maximum and any one may be returned. For the empty vertex set the attained order is zero.",
+      "clause": "maximum-order",
+      "conclusion": "The encoded family attains the globally largest order on the input graph. The paper assigns paired coalition number zero when the feasible family is absent.",
+      "definitions": "The order is the number of indexed parts. The success branch includes membership in the family of valid partitions and the upper bound on the order of every such family.",
+      "dependencies": "The comparison is over the same validity predicate for candidates and competitors and the ordinary order of natural part counts.",
+      "hypotheses": "A winning candidate must satisfy all of the partition predicates. Its count is at most the vertex count because each disjoint part is nonempty.",
+      "nonvacuity": "Feasibility and attainment are checked together with the upper bound, so giving a numeric upper bound or a suboptimal witness is insufficient.",
+      "quantifiers": "For each valid input in the success branch there exists an output family of some size. Every valid competitor count and corresponding family is quantified on that same graph.",
+      "scope_and_credit": "Definition One dot Two defines the maximum order and Problem Six explicitly asks to produce a partition attaining it.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A nonempty graph with an isolated vertex cannot have paired domination, since the vertex would have to be included and then could not be matched.",
+      "clause": "no-partition-report",
+      "conclusion": "A failure report is correct exactly in the no-partition case, since the success branch requires a valid witness and the failure branch requires its absence.",
+      "definitions": "A halted tape with false in its first cell reports failure. The accompanying negated existential is over the same partition predicate used for success.",
+      "dependencies": "The halt requirement applies to both branches. Different Boolean flags distinguish failure from success, including an attained maximum of zero.",
+      "hypotheses": "The input is any correctly encoded finite simple graph. The general input type also permits graphs with no feasible partition.",
+      "nonvacuity": "The single-vertex graph has no distinct parts to pair and requires failure. The single-edge graph has a feasible split and requires success.",
+      "quantifiers": "For the current input, the failure branch excludes the existence of a valid family at any natural part count.",
+      "scope_and_credit": "The paragraph after Definition One dot Two mentions graphs without a partition. The dedicated failure flag makes the general-graph algorithm total.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An empty partition has a true flag followed immediately by a false count separator and no membership rows. A failure needs only the false flag.",
+      "clause": "partition-output",
+      "conclusion": "The tape prefix identifies the reported count and the actual winning subsets. Each bit is true precisely for members and false precisely for nonmembers.",
+      "definitions": "The true flag is followed by one true bit per part, a false separator and a full row of vertex membership bits for each part in index order.",
+      "dependencies": "The vertex count and the unary part count determine row length and all cell offsets. The number of rows is at most the number of vertices.",
+      "hypotheses": "The initial tape contains the graph input and the output is read from fixed positions on a tape whose configuration has reached a halt.",
+      "nonvacuity": "The count and membership data are constrained in the tape itself, so an abstract existence witness cannot serve as an incorrect or missing output.",
+      "quantifiers": "For a successful answer, the tape must encode membership for every pair consisting of a part index and a vertex label of the input graph.",
+      "scope_and_credit": "Problem Six asks for a partition as output. The flag and row encoding are formalization choices that give effective access to that witness.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "0bf8d5ed83f52b12187ba40d68f0b61024582722c76b85feea944653f1b28c8d",
+  "repository": "lean4human/L4H-20261211-185639-4BBD-PolynomialTimeMaximumPairedCoalitionPartition",
+  "reviewer_operation": "site-review-PD3jrvnvIYNuRwyC99K6Mn2w_LgN3RKGbFXFQvdBgiA",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The first sentence of Problem Six specifies the input graph and the output partition of maximum order, and its following polynomial-time question supplies the uniform complexity requirement. The frozen statement captures that subquestion together with the graph convention on page one and the definitions and no-partition case on page two. The target quantifies over all finite graphs, requires a halting computation on every valid graph input, and distinguishes attained optima from instances with no partition. The final clause about complexity classes for certain graph classes is a separate scope with those classes left unspecified.",
+  "source_digest": "7043c84c7dbad66711afc58f58e9b31e2f41020fac3b2951d212673c8b8b1f1b",
+  "target_id": "proposition"
+}
