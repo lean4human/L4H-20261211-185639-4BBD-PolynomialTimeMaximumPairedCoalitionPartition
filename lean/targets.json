@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-185639-4BBD-PolynomialTimeMaximumPairedCoalitionPartition",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Does there exist a deterministic algorithm that, for every finite simple undirected graph $G$, returns a paired coalition partition with the maximum possible number of parts when one exists, and reports that none exists otherwise? The same algorithm must halt on every input and use at most $c(1+L)^d$ steps for some fixed constants $c,d\\in\\mathbb{N}$, where $L$ is the length of the encoded input.\n\nA vertex set $S$ is paired dominating if every vertex lies in $S$ or has a neighbor in $S$, and the induced subgraph $G[S]$ has a perfect matching. Two disjoint vertex sets $A$ and $B$ form a paired coalition if neither is paired dominating and $A\\cup B$ is paired dominating. A paired coalition partition divides the vertex set into nonempty, pairwise disjoint parts. Each part has a distinct partner in the same partition with which it forms a paired coalition. The order of the partition is its number of parts. The paired coalition number $\\operatorname{PC}(G)$ is this maximum order, with value zero when no such partition exists.",
+          "title": "Polynomial-time computation of a maximum paired coalition partition",
+          "value": "Determines whether an optimal paired coalition partition can be produced in polynomial time on arbitrary finite simple undirected graphs."
+        },
+        "zh": {
+          "statement": "是否存在一个确定性算法，对任意有限简单无向图 $G$，在配对联盟划分存在时返回部分数最多的划分，否则报告无此划分？同一个算法须在所有输入上停机，且步数至多为 $c(1+L)^d$，其中 $c,d\\in\\mathbb{N}$ 是与输入无关的常数，$L$ 是输入编码的长度。\n\n若每个顶点都在顶点集 $S$ 中或与 $S$ 中某个顶点相邻，且诱导子图 $G[S]$ 有完美匹配，则称 $S$ 为配对支配集。两个不交顶点集 $A$ 和 $B$ 构成配对联盟，当且仅当两者各自均非配对支配集，但 $A\\cup B$ 是配对支配集。配对联盟划分将顶点集划分为两两不交的非空部分，其中每个部分都与同一划分中的另一个部分构成配对联盟。划分的阶是其部分数。 配对联盟数 $\\operatorname{PC}(G)$ 等于最大划分阶，若无此划分则取零。",
+          "title": "最大阶配对联盟划分的多项式时间计算",
+          "value": "判定任意有限简单无向图上的最大阶配对联盟划分能否在多项式时间内求得。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Mohammad Reza Samadzadeh",
+          "Doost Ali Mojdeh",
+          "Reza Nadimi"
+        ],
+        "locator": "Section Six, page twenty, Problem Six, the question of polynomial running time on an input graph",
+        "path": "README.md",
+        "prior_credit": "Samadzadeh, Mojdeh and Nadimi defined paired coalition partitions and posed the polynomial time question in their paper.",
+        "revision": "7aa1e28fe18769a00cc44b0e71ac59b018dea1ae",
+        "sha256": "7043c84c7dbad66711afc58f58e9b31e2f41020fac3b2951d212673c8b8b1f1b"
+      },
+      "state": "preparing",
+      "target_digest": "33ebe3d95c48addbe20347b292f524c56793413ac7483044095f9cf4ed170631"
+    }
+  }
 }
