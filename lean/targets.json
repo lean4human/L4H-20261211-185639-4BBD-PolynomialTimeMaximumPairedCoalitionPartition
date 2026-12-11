@@ -24,6 +24,30 @@
           "value": "判定任意有限简单无向图上的最大阶配对联盟划分能否在多项式时间内求得。"
         }
       },
+      "review": {
+        "boundary_cases": "The empty graph uses the empty partition convention. A nonempty graph with an isolated vertex cannot have a paired coalition partition. If several maximum partitions exist, any one is a valid output.",
+        "correspondence": {
+          "conclusion": "There exists a deterministic machine that halts within a fixed polynomial bound and returns an optimal partition when feasible or signals its absence otherwise.",
+          "correspondence": "The candidate and competitor predicates agree with the paper. The successful output contains the attaining family itself, and the failure flag requires absence of any valid family.",
+          "definitions": "Section One defines domination, paired domination, paired coalitions, partitions with a partner for every part, and maximum partition order with the zero convention.",
+          "hypotheses": "The domain is all finite simple undirected graphs. The unary vertex count and full adjacency matrix are explicit input encodings, with no promise of feasibility or connectedness.",
+          "reviewer": "site-review-PD3jrvnvIYNuRwyC99K6Mn2w_LgN3RKGbFXFQvdBgiA",
+          "scope": "The selected statement is the general-input polynomial-time subquestion. Problem Six also asks for the complexity of computations on certain graph classes without naming those classes or fixing a task variant.",
+          "source_statement": "Section Six on page twenty of arXiv version four asks whether an algorithm returning a paired coalition partition of maximum order can run in polynomial time."
+        },
+        "dependencies": "The target uses only Mathlib and local definitions for the graph, the matching, the machine and its output. The fixed Trureturing refutation concerns the separate perfect binary tree conjecture.",
+        "domains": "Finite labelled vertex types represent arbitrary finite graphs up to relabelling. The finite transition table, integer tape and Boolean adjacency entries give a standard explicit deterministic computation model.",
+        "evidence": {
+          "audit_sha256": "74b85b86ba7e045a2069b7cdd8d0cee4a641a9dfa1e4f91a92de156b76fd168b",
+          "owner_pull_request": 1,
+          "proposal_sha256": "0bf8d5ed83f52b12187ba40d68f0b61024582722c76b85feea944653f1b28c8d"
+        },
+        "nonvacuity": "The two-vertex single-edge graph requires success and its singleton partition, while the one-vertex graph requires failure. The common machine and polynomial are chosen before the input.",
+        "preparer": "site-publication-7aa1e28fe18769a00cc44b0e71ac59b018dea1ae",
+        "reviewer": "site-review-PD3jrvnvIYNuRwyC99K6Mn2w_LgN3RKGbFXFQvdBgiA",
+        "source_sha256": "7043c84c7dbad66711afc58f58e9b31e2f41020fac3b2951d212673c8b8b1f1b",
+        "target_digest": "33ebe3d95c48addbe20347b292f524c56793413ac7483044095f9cf4ed170631"
+      },
       "source": {
         "authors": [
           "Mohammad Reza Samadzadeh",
@@ -36,7 +60,7 @@
         "revision": "7aa1e28fe18769a00cc44b0e71ac59b018dea1ae",
         "sha256": "7043c84c7dbad66711afc58f58e9b31e2f41020fac3b2951d212673c8b8b1f1b"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "33ebe3d95c48addbe20347b292f524c56793413ac7483044095f9cf4ed170631"
     }
   }
